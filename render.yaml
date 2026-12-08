@@ -1,0 +1,24 @@
+# Render Blueprint: Render → New → Blueprint → shu repozitoriyani tanlang.
+# Faqat BOT_TOKEN va ADMIN_ID ni kiritasiz. Qolgani avtomatik:
+#   - mini app manzili: Render beradigan RENDER_EXTERNAL_URL
+#   - baza: /data doimiy diskida (deployda o'chmaydi)
+#   - zaxira: botni yopiq kanalga admin qiling (ZAXIRA.md ga qarang)
+# Disk faqat pullik rejada ishlaydi (Starter). Bepul rejada bot 15 daqiqadan keyin uxlab qoladi.
+services:
+  - type: web
+    name: miniap
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python miniap.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

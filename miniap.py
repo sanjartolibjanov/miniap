@@ -36,9 +36,11 @@ from zaxira import Zaxira
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-BOT_USERNAME = os.getenv("BOT_USERNAME", "baraban_bonusbot").strip().lstrip("@")
-MINI_APP_URL = os.getenv("MINI_APP_URL", "").strip()
-ADMIN_IDS = os.getenv("ADMIN_IDS", "").strip()
+# Yozilmasa, bot ishga tushganda Telegram'dan olinadi (main() ga qarang).
+BOT_USERNAME = os.getenv("BOT_USERNAME", "").strip().lstrip("@")
+# Render web xizmati o'z manzilini RENDER_EXTERNAL_URL da beradi — MINI_APP_URL yozilmasa shu ishlatiladi.
+MINI_APP_URL = (os.getenv("MINI_APP_URL", "") or os.getenv("RENDER_EXTERNAL_URL", "")).strip()
+ADMIN_IDS = (os.getenv("ADMIN_IDS", "") or os.getenv("ADMIN_ID", "")).strip()
 
 if MINI_APP_URL.startswith("MINI_APP_URL="):
     MINI_APP_URL = MINI_APP_URL.split("=", 1)[1].strip()
@@ -67,6 +69,8 @@ if CUSTOM_DB_PATH:
     DB = CUSTOM_DB_PATH
 elif RAILWAY_VOLUME_PATH:
     DB = os.path.join(RAILWAY_VOLUME_PATH, "bot.db")
+elif os.path.isdir("/data"):  # Render doimiy diski
+    DB = "/data/bot.db"
 else:
     DB = "bot.db"
 
@@ -1831,6 +1835,10 @@ async def run_api():
 
 
 async def main():
+
+    global BOT_USERNAME
+    if not BOT_USERNAME:
+        BOT_USERNAME = (await bot.get_me()).username
 
     zx.apply_pending()  # tayyor zaxira bo'lsa — bazani ochishdan oldin qo'llanadi
     init_db()
