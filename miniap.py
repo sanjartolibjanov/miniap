@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from aiogram import Bot, Dispatcher, F
+from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (
     Message,
@@ -25,6 +25,8 @@ from aiogram.types import (
 )
 
 import uvicorn
+
+from zaxira import Zaxira
 
 
 # =========================================================
@@ -282,7 +284,14 @@ def require_webapp(init_data):
 # =========================================================
 
 bot = Bot(BOT_TOKEN)
-dp = Dispatcher()
+# Zaxira moduli (zaxira.py): bazani yopiq kanalga zaxiralaydi, /tiklash bilan qaytaradi.
+# Uning routeri bot handlerlaridan OLDIN turishi kerak, shuning uchun bot handlerlari
+# alohida routerda (dp), ikkalasi esa root_dp ichida.
+zx = Zaxira(bot, DB, ADMINS, name='miniap', on_restored=init_db)
+root_dp = Dispatcher()
+root_dp.include_router(zx.router)
+dp = Router(name='bot')
+root_dp.include_router(dp)
 
 
 @dp.chat_join_request()
@@ -1794,9 +1803,9 @@ async def run_bot():
 
     print("🤖 BOT ISHLAYAPTI!")
 
-    await dp.start_polling(
+    await root_dp.start_polling(
         bot,
-        allowed_updates=dp.resolve_used_update_types()
+        allowed_updates=root_dp.resolve_used_update_types()
     )
 
 
@@ -1823,7 +1832,9 @@ async def run_api():
 
 async def main():
 
+    zx.apply_pending()  # tayyor zaxira bo'lsa — bazani ochishdan oldin qo'llanadi
     init_db()
+    zaxira_task = asyncio.create_task(zx.loop())  # avtomatik zaxira
 
     print("🤖 BOT ISHLAYAPTI!")
     print(
