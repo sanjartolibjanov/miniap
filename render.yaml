@@ -1,24 +1,27 @@
-# Render Blueprint: Render → New → Blueprint → shu repozitoriyani tanlang.
-# Faqat BOT_TOKEN va ADMIN_ID ni kiritasiz. Qolgani avtomatik:
-#   - mini app manzili: Render beradigan RENDER_EXTERNAL_URL
-#   - baza: /data doimiy diskida (deployda o'chmaydi)
-#   - zaxira: botni yopiq kanalga admin qiling (ZAXIRA.md ga qarang)
-# Disk faqat pullik rejada ishlaydi (Starter). Bepul rejada bot 15 daqiqadan keyin uxlab qoladi.
+# Render Blueprint: Render → New → Blueprint → shu repozitoriyani tanlang → Apply.
+# Apply paytida faqat BOT_TOKEN va ADMIN_ID so'raladi, qolgani avtomatik.
+# Mini app manzili Render beradigan RENDER_EXTERNAL_URL dan olinadi.
 services:
   - type: web
     name: miniap
     runtime: python
-    plan: starter
+    plan: starter            # bepul tarif uxlab qoladi va disk bermaydi — bot to'xtab qoladi
+    region: frankfurt
+    branch: main
+    autoDeploy: true
     buildCommand: pip install -r requirements.txt
     startCommand: python miniap.py
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
-      - key: BOT_TOKEN
-        sync: false
-      - key: ADMIN_ID
-        sync: false
+    numInstances: 1          # bitta token = bitta nusxa
     disk:
       name: data
-      mountPath: /data
+      mountPath: /data       # baza shu yerda: deployda o'chmaydi
       sizeGB: 1
+    envVars:
+      - key: BOT_TOKEN
+        sync: false          # Apply paytida so'raladi: @BotFather tokeni
+      - key: ADMIN_ID
+        sync: false          # Telegram ID raqamingiz
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TZ
+        value: Asia/Tashkent
